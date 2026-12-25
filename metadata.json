@@ -1,0 +1,8 @@
+{
+  "name": "พื้นที่ม้วน1.9 update 19.01.2026",
+  "description": "A comprehensive dashboard for visualizing and managing warehouse inventory, including storage capacity, material types, and delivery plans, with AI-powered analysis and reporting features.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
