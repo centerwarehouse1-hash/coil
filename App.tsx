@@ -6,6 +6,7 @@ import { getTranslator } from './constants/translations';
 import type { Settings, AppState } from './types';
 import Header from './components/dashboard/Header';
 import Dashboard from './components/dashboard/Dashboard';
+import LockScreen from './components/auth/LockScreen';
 import { Toast } from './components/ui/Toast';
 
 const App: React.FC = () => {
@@ -22,6 +23,9 @@ const App: React.FC = () => {
         }
         return defaultSettings;
     });
+
+    // Kept strictly in memory so passcode is requested again on every page refresh
+    const [isUnlocked, setIsUnlocked] = useState(false);
 
     const [appStateKey, setAppStateKey] = useState(Date.now());
     const dashboardRef = useRef<{ getAppState: () => AppState }>(null);
@@ -122,6 +126,16 @@ const App: React.FC = () => {
         }
     }, [t]);
 
+    if (!isUnlocked) {
+        return (
+            <LockScreen
+                settings={settings}
+                onSettingsChange={handleSettingsChange}
+                onUnlock={() => setIsUnlocked(true)}
+            />
+        );
+    }
+
     return (
         <>
             <div className="min-h-screen text-[color:var(--text-primary)] font-sans transition-colors duration-300">
@@ -139,6 +153,7 @@ const App: React.FC = () => {
                         onExport={handleExport}
                         isExporting={isExporting}
                         onSave={handleSaveData}
+                        onLock={() => setIsUnlocked(false)}
                     />
                 </main>
                 <Toast message={toastInfo.message} isVisible={toastInfo.isVisible} onClose={() => setToastInfo(prev => ({ ...prev, isVisible: false }))} />

@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffe
 import { GoogleGenAI } from "@google/genai";
 import { getTranslator } from '../../constants/translations';
 import type { Settings, AppState, Language, TypeBreakdownItem, DeliveryPlanItem, ImageCardData, MainStorageCapacities, StorageDescriptions, TopCardMetrics } from '../../types';
-import { SparklesIcon, UploadIcon, DownloadIcon, SpinnerIcon, SaveIcon, LanguageIcon, SunIcon, MoonIcon } from '../icons';
+import { SparklesIcon, UploadIcon, DownloadIcon, SpinnerIcon, SaveIcon, LanguageIcon, SunIcon, MoonIcon, LockIcon } from '../icons';
 import { Modal } from '../ui/Modal';
 import { BulkPasteModal } from './modals/BulkPasteModal';
 import { ImagePlacementModal } from './modals/ImagePlacementModal';
@@ -29,9 +29,10 @@ interface DashboardProps {
     onExport: () => void;
     isExporting: boolean;
     onSave: () => void;
+    onLock?: () => void;
 }
 
-const Dashboard = forwardRef< { getAppState: () => AppState }, DashboardProps>(({ language, imageToPlace, onImagePlaced, settings, onSettingsChange, onImport, onExport, isExporting, onSave }, ref) => {
+const Dashboard = forwardRef< { getAppState: () => AppState }, DashboardProps>(({ language, imageToPlace, onImagePlaced, settings, onSettingsChange, onImport, onExport, isExporting, onSave, onLock }, ref) => {
     const loadState = (): AppState | undefined => { try { const s = localStorage.getItem('dashboardAppState'); return s ? JSON.parse(s) : undefined; } catch (e) { console.error("Could not load state", e); return undefined; } };
     
     // Set initial breakdown to 0 to show full remaining capacity initially
@@ -404,8 +405,11 @@ const Dashboard = forwardRef< { getAppState: () => AppState }, DashboardProps>((
             <button onClick={onSave} aria-label={t('save_button_aria')} className="p-2 rounded-full text-[color:var(--text-secondary)] hover:bg-[color:var(--bg-card-hover)] hover:text-[color:var(--text-primary)] transition-colors"><SaveIcon className="w-5 h-5" /></button>
             <button onClick={() => onSettingsChange({ language: settings.language === 'th' ? 'en' : 'th'})} aria-label={t('language_button_aria')} className="p-2 rounded-full text-[color:var(--text-secondary)] hover:bg-[color:var(--bg-card-hover)] hover:text-[color:var(--text-primary)] transition-colors"><LanguageIcon className="w-5 h-5" /></button>
             <button onClick={() => onSettingsChange({ theme: settings.theme === 'dark' ? 'light' : 'dark' })} aria-label={settings.theme === 'dark' ? t('theme_button_light_aria') : t('theme_button_dark_aria')} className="p-2 rounded-full text-[color:var(--text-secondary)] hover:bg-[color:var(--bg-card-hover)] hover:text-[color:var(--text-primary)] transition-colors">{settings.theme === 'dark' ? <SunIcon className="w-5 h-5"/> : <MoonIcon className="w-5 h-5"/>}</button>
+            {onLock && (
+                <button onClick={onLock} aria-label={t('auth_lock_button_aria')} title={t('auth_lock_button_aria')} className="p-2 rounded-full text-[color:var(--text-secondary)] hover:bg-[color:var(--bg-card-hover)] hover:text-[color:var(--text-primary)] transition-colors"><LockIcon className="w-5 h-5"/></button>
+            )}
         </div>
-    ), [settings, onSettingsChange, onImport, onExport, isExporting, onSave, t]);
+    ), [settings, onSettingsChange, onImport, onExport, isExporting, onSave, onLock, t]);
 
     return (
         <div className="space-y-4">
